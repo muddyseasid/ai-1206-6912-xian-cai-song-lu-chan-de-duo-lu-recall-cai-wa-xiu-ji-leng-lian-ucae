@@ -32,6 +32,17 @@ def _build_parser() -> argparse.ArgumentParser:
     search_p.add_argument("--order-utc", default="2026-12-05T10:30:00Z", help="Order UTC timestamp")
     search_p.add_argument("--unit-mode", choices=("grams", "boxes"), default="grams")
 
+    ship_p = sub.add_parser("ship", help="Issue a per-box shipping order (按箱发运单) from the procurement flow")
+    ship_p.add_argument("--request-file", help="JSON payload file (same fields as the HTTP box-order API)")
+    ship_p.add_argument("--query", default="Alba 白松露 250g <=4.0℃", help="Chef raw query when no request file is given")
+    ship_p.add_argument("--chef-id", default="CHEF-PARIS-09", help="Chef identifier")
+    ship_p.add_argument("--order-utc", default="2026-12-05T10:30:00Z", help="Order UTC timestamp")
+    ship_p.add_argument("--grams", type=int, default=None, help="Override kitchen requested grams")
+    ship_p.add_argument("--whole-only", action="store_true", help="Never break boxes; ship closest whole boxes")
+    ship_p.add_argument("--tolerance-grams", type=int, default=0, help="Whole-box match tolerance in grams")
+    ship_p.add_argument("--telemetry-file", help="JSON map lot_id -> post-rank temperature (C)")
+    ship_p.add_argument("--box-inventory-path", help="Override configs/box_inventory.json")
+
     policy_p = sub.add_parser("policy", help="Inspect, publish, or roll back season ban policies")
     policy_sub = policy_p.add_subparsers(dest="policy_action", required=True)
     policy_sub.add_parser("active", help="Show active policy edition")
@@ -61,6 +72,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     coord = TruffleRecallCoordinator(
         db_path=args.db_path,
         export_dir=args.export_dir,
+        box_inventory_path=getattr(args, "box_inventory_path", None),
     )
 
     if args.command == "demo":
@@ -83,6 +95,35 @@ def main(argv: Sequence[str] | None = None) -> int:
             },
             unit_mode=args.unit_mode,
         )
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "ship":
+        if args.request_file:
+            payload = json.loads(Path(args.request_file).read_text(encoding="utf-8"))
+            if not isinstance(payload, dict):
+                raise ValueError("ship request file must contain a JSON object.")
+        else:
+            payload = {
+                "request_id": "REQ-CLI-SHIP",
+                "chef_id": args.chef_id,
+                "raw_query": args.query,
+                "order_utc": args.order_utc,
+                "allow_break_box": not args.whole_only,
+                "whole_match_tolerance_grams": args.tolerance_grams,
+            }
+            if args.grams is not None:
+                payload["requested_grams"] = args.grams
+        if args.telemetry_file:
+            payload["packing_telemetry"] = json.loads(Path(args.telemetry_file).read_text(encoding="utf-8"))
+        try:
+            result = coord.create_box_shipment(payload)
+        except Exception as exc:  # noqa: BLE001 - CLI boundary reports structured rejection
+            error = {"error": getattr(exc, "code", "BOX_SHIPMENT_FAILED"), "detail": str(exc)}
+            if hasattr(exc, "broken_slip_ids"):
+                error["broken_slip_ids"] = list(exc.broken_slip_ids)
+            print(json.dumps(error, ensure_ascii=False, indent=2), file=sys.stderr)
+            return 2
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
 

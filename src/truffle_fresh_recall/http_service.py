@@ -11,6 +11,11 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .aroma_ips_ranker import RankCandidate, RankingBatchRequest
+from .box_shipment import (
+    BoxShipmentRequestError,
+    InventoryOverdraftError,
+    LedgerChainIntegrityError,
+)
 from .closed_season_gate import LotComplianceInput
 from .coordinator import TruffleRecallCoordinator
 from .forage_multi_hit import MultiHitRecallRequest
@@ -26,6 +31,8 @@ ROUTE_CATALOG: list[dict[str, str]] = [
     {"method": "POST", "path": "/api/gate/check", "summary": "Check closed-season and cold-chain compliance"},
     {"method": "POST", "path": "/api/rank/score", "summary": "IPS-debiased and batch-invariant ranking"},
     {"method": "POST", "path": "/api/quota/allocate", "summary": "Decimal Hamilton quota division"},
+    {"method": "POST", "path": "/api/shipment/box-order", "summary": "Create per-box shipping order with whole/break packing decision"},
+    {"method": "GET", "path": "/api/shipment/orders", "summary": "List created per-box shipping orders"},
     {"method": "GET", "path": "/api/policy/active", "summary": "Fetch active closed-season policy edition"},
     {"method": "POST", "path": "/api/policy/publish", "summary": "Publish new policy edition with optimistic lock"},
     {"method": "POST", "path": "/api/policy/rollback", "summary": "Roll back policy edition and invalidate caches"},
@@ -106,6 +113,16 @@ class TruffleRequestHandler(BaseHTTPRequestHandler):
                         "summary": asdict(summary),
                         "chain": asdict(chain),
                         "slips": [asdict(s) for s in slips],
+                    },
+                )
+                return
+            if path == "/api/shipment/orders":
+                orders = coord.box_shipment.list_orders()
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "orders": [asdict(order) for order in orders],
+                        "count": len(orders),
                     },
                 )
                 return
@@ -232,6 +249,11 @@ class TruffleRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, asdict(receipt))
                 return
 
+            if path in {"/api/shipment/box-order", "/api/shipment/create", "/api/box-shipment/create"}:
+                order = coord.create_box_shipment(body)
+                self._send_json(HTTPStatus.OK, order)
+                return
+
             if path == "/api/policy/publish":
                 res = coord.publish_policy(
                     expected_version=int(body["expected_version"]),
@@ -277,6 +299,25 @@ class TruffleRequestHandler(BaseHTTPRequestHandler):
                     "actual_version": exc.actual_version,
                     "detail": str(exc),
                 },
+            )
+        except LedgerChainIntegrityError as exc:
+            self._send_json(
+                HTTPStatus.CONFLICT,
+                {
+                    "error": exc.code,
+                    "broken_slip_ids": list(exc.broken_slip_ids),
+                    "detail": str(exc),
+                },
+            )
+        except InventoryOverdraftError as exc:
+            self._send_json(
+                HTTPStatus.CONFLICT,
+                {"error": exc.code, "detail": str(exc)},
+            )
+        except BoxShipmentRequestError as exc:
+            self._send_json(
+                HTTPStatus.BAD_REQUEST,
+                {"error": exc.code, "detail": str(exc)},
             )
         except (KeyError, ValueError, TypeError) as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": "BAD_REQUEST", "detail": str(exc)})

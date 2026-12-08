@@ -1,0 +1,261 @@
+[
+  {
+    "box_id": "BOX-LOT-ALBA-2612-01-01",
+    "lot_id": "LOT-ALBA-2612-01",
+    "nominal_grams": 120,
+    "actual_grams": 118,
+    "packed_utc": "2026-12-05T05:40:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-ALBA-2612-01-02",
+    "lot_id": "LOT-ALBA-2612-01",
+    "nominal_grams": 120,
+    "actual_grams": 121,
+    "packed_utc": "2026-12-05T05:42:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-ALBA-2612-01-03",
+    "lot_id": "LOT-ALBA-2612-01",
+    "nominal_grams": 120,
+    "actual_grams": 120,
+    "packed_utc": "2026-12-05T05:45:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-ALBA-2612-01-04",
+    "lot_id": "LOT-ALBA-2612-01",
+    "nominal_grams": 120,
+    "actual_grams": 119,
+    "packed_utc": "2026-12-05T05:48:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-ALBA-2612-02-01",
+    "lot_id": "LOT-ALBA-2612-02",
+    "nominal_grams": 150,
+    "actual_grams": 150,
+    "packed_utc": "2026-12-05T06:25:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-ALBA-2612-02-02",
+    "lot_id": "LOT-ALBA-2612-02",
+    "nominal_grams": 150,
+    "actual_grams": 149,
+    "packed_utc": "2026-12-05T06:28:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-ALBA-2612-02-03",
+    "lot_id": "LOT-ALBA-2612-02",
+    "nominal_grams": 150,
+    "actual_grams": 151,
+    "packed_utc": "2026-12-05T06:31:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-ALBA-2612-02-04",
+    "lot_id": "LOT-ALBA-2612-02",
+    "nominal_grams": 150,
+    "actual_grams": 150,
+    "packed_utc": "2026-12-05T06:34:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-03-01",
+    "lot_id": "LOT-PERIGORD-2612-03",
+    "nominal_grams": 140,
+    "actual_grams": 142,
+    "packed_utc": "2026-12-04T14:35:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-03-02",
+    "lot_id": "LOT-PERIGORD-2612-03",
+    "nominal_grams": 140,
+    "actual_grams": 139,
+    "packed_utc": "2026-12-04T14:38:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-03-03",
+    "lot_id": "LOT-PERIGORD-2612-03",
+    "nominal_grams": 140,
+    "actual_grams": 141,
+    "packed_utc": "2026-12-04T14:41:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-03-04",
+    "lot_id": "LOT-PERIGORD-2612-03",
+    "nominal_grams": 140,
+    "actual_grams": 140,
+    "packed_utc": "2026-12-04T14:44:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-03-05",
+    "lot_id": "LOT-PERIGORD-2612-03",
+    "nominal_grams": 140,
+    "actual_grams": 138,
+    "packed_utc": "2026-12-04T14:47:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-03-06",
+    "lot_id": "LOT-PERIGORD-2612-03",
+    "nominal_grams": 140,
+    "actual_grams": 140,
+    "packed_utc": "2026-12-04T14:50:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-04-01",
+    "lot_id": "LOT-PERIGORD-2612-04",
+    "nominal_grams": 150,
+    "actual_grams": 151,
+    "packed_utc": "2026-12-05T04:25:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-04-02",
+    "lot_id": "LOT-PERIGORD-2612-04",
+    "nominal_grams": 150,
+    "actual_grams": 149,
+    "packed_utc": "2026-12-05T04:28:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-04-03",
+    "lot_id": "LOT-PERIGORD-2612-04",
+    "nominal_grams": 150,
+    "actual_grams": 150,
+    "packed_utc": "2026-12-05T04:31:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-04-04",
+    "lot_id": "LOT-PERIGORD-2612-04",
+    "nominal_grams": 150,
+    "actual_grams": 152,
+    "packed_utc": "2026-12-05T04:34:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-04-05",
+    "lot_id": "LOT-PERIGORD-2612-04",
+    "nominal_grams": 150,
+    "actual_grams": 148,
+    "packed_utc": "2026-12-05T04:37:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-04-06",
+    "lot_id": "LOT-PERIGORD-2612-04",
+    "nominal_grams": 150,
+    "actual_grams": 150,
+    "packed_utc": "2026-12-05T04:40:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-UMBRIA-2612-05-01",
+    "lot_id": "LOT-UMBRIA-2612-05",
+    "nominal_grams": 120,
+    "actual_grams": 120,
+    "packed_utc": "2026-12-05T07:10:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-UMBRIA-2612-05-02",
+    "lot_id": "LOT-UMBRIA-2612-05",
+    "nominal_grams": 120,
+    "actual_grams": 118,
+    "packed_utc": "2026-12-05T07:13:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-UMBRIA-2612-05-03",
+    "lot_id": "LOT-UMBRIA-2612-05",
+    "nominal_grams": 120,
+    "actual_grams": 122,
+    "packed_utc": "2026-12-05T07:16:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-BURGUNDY-2612-06-01",
+    "lot_id": "LOT-BURGUNDY-2612-06",
+    "nominal_grams": 150,
+    "actual_grams": 150,
+    "packed_utc": "2026-12-04T16:55:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-BURGUNDY-2612-06-02",
+    "lot_id": "LOT-BURGUNDY-2612-06",
+    "nominal_grams": 150,
+    "actual_grams": 148,
+    "packed_utc": "2026-12-04T16:58:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-BURGUNDY-2612-06-03",
+    "lot_id": "LOT-BURGUNDY-2612-06",
+    "nominal_grams": 150,
+    "actual_grams": 152,
+    "packed_utc": "2026-12-04T17:01:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-BURGUNDY-2612-06-04",
+    "lot_id": "LOT-BURGUNDY-2612-06",
+    "nominal_grams": 150,
+    "actual_grams": 149,
+    "packed_utc": "2026-12-04T17:04:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-BURGUNDY-2612-06-05",
+    "lot_id": "LOT-BURGUNDY-2612-06",
+    "nominal_grams": 150,
+    "actual_grams": 151,
+    "packed_utc": "2026-12-04T17:07:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-YUNNAN-2612-07-01",
+    "lot_id": "LOT-YUNNAN-2612-07",
+    "nominal_grams": 200,
+    "actual_grams": 200,
+    "packed_utc": "2026-12-05T02:10:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-YUNNAN-2612-07-02",
+    "lot_id": "LOT-YUNNAN-2612-07",
+    "nominal_grams": 200,
+    "actual_grams": 198,
+    "packed_utc": "2026-12-05T02:13:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-YUNNAN-2612-07-03",
+    "lot_id": "LOT-YUNNAN-2612-07",
+    "nominal_grams": 200,
+    "actual_grams": 202,
+    "packed_utc": "2026-12-05T02:16:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-YUNNAN-2612-07-04",
+    "lot_id": "LOT-YUNNAN-2612-07",
+    "nominal_grams": 200,
+    "actual_grams": 200,
+    "packed_utc": "2026-12-05T02:19:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-YUNNAN-2612-07-05",
+    "lot_id": "LOT-YUNNAN-2612-07",
+    "nominal_grams": 200,
+    "actual_grams": 199,
+    "packed_utc": "2026-12-05T02:22:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-YUNNAN-2612-07-06",
+    "lot_id": "LOT-YUNNAN-2612-07",
+    "nominal_grams": 200,
+    "actual_grams": 201,
+    "packed_utc": "2026-12-05T02:25:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-08-01",
+    "lot_id": "LOT-PERIGORD-2612-08",
+    "nominal_grams": 150,
+    "actual_grams": 150,
+    "packed_utc": "2026-12-05T03:50:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-08-02",
+    "lot_id": "LOT-PERIGORD-2612-08",
+    "nominal_grams": 150,
+    "actual_grams": 147,
+    "packed_utc": "2026-12-05T03:53:00Z"
+  },
+  {
+    "box_id": "BOX-LOT-PERIGORD-2612-08-03",
+    "lot_id": "LOT-PERIGORD-2612-08",
+    "nominal_grams": 150,
+    "actual_grams": 153,
+    "packed_utc": "2026-12-05T03:56:00Z"
+  }
+]

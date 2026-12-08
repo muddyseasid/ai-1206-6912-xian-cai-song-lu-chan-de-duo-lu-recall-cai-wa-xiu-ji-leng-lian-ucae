@@ -38,3 +38,5 @@ target/
 *.o
 *.obj
 .DS_Store
+tmp_exports/
+tmp_truffle_recall.sqlite3

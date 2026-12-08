@@ -9,6 +9,14 @@ from pathlib import Path
 from typing import Any
 
 from .aroma_ips_ranker import AromaIpsRankerService, RankCandidate, RankingBatchRequest
+from .box_shipment import (
+    BoxShipmentRequest,
+    BoxShipmentService,
+    BoxUnit,
+    LotRankRef,
+    PreBlockedLot,
+    SqliteBoxInventoryStore,
+)
 from .closed_season_gate import (
     ClosedSeasonGateService,
     ColdChainPolicy,
@@ -43,6 +51,7 @@ class TruffleRecallCoordinator:
         policy_path: str | Path | None = None,
         lots_path: str | Path | None = None,
         export_dir: str | Path | None = None,
+        box_inventory_path: str | Path | None = None,
     ) -> None:
         root = _default_repo_root()
         self._db_path = Path(db_path) if db_path is not None else Path(
@@ -53,6 +62,11 @@ class TruffleRecallCoordinator:
         )
         self._lots_path = Path(lots_path) if lots_path is not None else Path(
             os.environ.get("TRUFFLE_LOTS_PATH", str(root / "configs" / "truffle_lots.json"))
+        )
+        self._box_inventory_path = (
+            Path(box_inventory_path)
+            if box_inventory_path is not None
+            else Path(os.environ.get("TRUFFLE_BOX_INVENTORY_PATH", str(root / "configs" / "box_inventory.json")))
         )
         self._export_dir = Path(export_dir) if export_dir is not None else Path(
             os.environ.get("TRUFFLE_EXPORT_DIR", str(root / "tmp_exports"))
@@ -75,6 +89,15 @@ class TruffleRecallCoordinator:
             seed_payload=seed_policy,
             edition_code=str(seed_policy.get("edition_code", "2026-WINTER-STD")),
         )
+
+        # Per-box shipping subsystem sharing the same WAL ledger and hash chain.
+        self.box_inventory_store = SqliteBoxInventoryStore(self.ledger)
+        self.box_shipment = BoxShipmentService(
+            ledger=self.ledger,
+            dispatch_log=self.dispatch_log,
+            inventory=self.box_inventory_store,
+        )
+        self._seed_box_inventory()
 
     @staticmethod
     def _load_json_dict(path: Path) -> dict[str, Any]:
@@ -118,6 +141,166 @@ class TruffleRecallCoordinator:
         if not path.is_file():
             return []
         return self.load_lots_payload(json.loads(path.read_text(encoding="utf-8")))
+
+    def _derive_boxes_from_lots(self) -> list[BoxUnit]:
+        """Synthesize one sealed box per nominal box batch when no box manifest exists."""
+        boxes: list[BoxUnit] = []
+        for lot in self._lots_catalog:
+            box_size = max(1, int(lot.box_grams))
+            box_count = max(0, int(lot.available_grams) // box_size)
+            for index in range(1, box_count + 1):
+                boxes.append(
+                    BoxUnit(
+                        box_id=f"BOX-{lot.lot_id}-{index:02d}",
+                        lot_id=lot.lot_id,
+                        nominal_grams=box_size,
+                        actual_grams=box_size,
+                        packed_utc=str(lot.harvest_utc),
+                    )
+                )
+        return boxes
+
+    def _seed_box_inventory(self) -> int:
+        """Load physical per-box actual weights from config, falling back to lot specs."""
+        if self._box_inventory_path.is_file():
+            raw_rows = json.loads(self._box_inventory_path.read_text(encoding="utf-8"))
+            boxes = [
+                BoxUnit(
+                    box_id=str(row["box_id"]),
+                    lot_id=str(row["lot_id"]),
+                    nominal_grams=int(row.get("nominal_grams", row.get("box_grams", row["actual_grams"]))),
+                    actual_grams=int(row["actual_grams"]),
+                    packed_utc=str(row.get("packed_utc", "")),
+                )
+                for row in raw_rows
+            ]
+        else:
+            boxes = self._derive_boxes_from_lots()
+        return self.box_shipment.seed_boxes(boxes)
+
+    def create_box_shipment(
+        self,
+        request_payload: dict[str, Any],
+        lots_override: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Run the existing procurement flow and issue a per-box shipping order.
+
+        The pipeline is lexer -> three-path recall -> compliance gate -> IPS
+        aroma ranking; the ranked lots and the physical box inventory (with
+        actual weighed weights) are then handed to ``BoxShipmentService``,
+        which decides whole-box vs break-box loading, enforces the ledger
+        chain gate, re-checks post-rank temperatures, and commits stock
+        atomically.
+        """
+        edition = self.active_policy()
+        lots_override = lots_override if lots_override is not None else request_payload.get("lots")
+        # A caller-supplied threshold applies to BOTH the upstream gate and the
+        # post-rank packing recheck, so inject it as the lexer override first.
+        flow_payload = dict(request_payload)
+        if request_payload.get("max_temp_c") is not None:
+            flow_payload["max_temp_c_override"] = request_payload["max_temp_c"]
+        flow = self.run_procurement_flow(
+            flow_payload,
+            lots_override=lots_override,
+            record_slips=False,
+        )
+        resolved_lots = (
+            self.load_lots_payload(lots_override)
+            if lots_override is not None
+            else list(self._lots_catalog)
+        )
+        temp_by_lot = {lot.lot_id: lot.transit_temp_c for lot in resolved_lots}
+        lot_meta = {
+            lot.lot_id: (lot.species, lot.origin_region, lot.grade_tier)
+            for lot in resolved_lots
+        }
+
+        requested_grams = int(
+            request_payload.get("requested_grams")
+            or request_payload.get("target_grams")
+            or flow["intent"]["requested_grams"]
+        )
+        max_temp_c = float(
+            request_payload.get("max_temp_c", flow["intent"]["max_temp_c"])
+        )
+
+        ranked_lots = tuple(
+            LotRankRef(
+                lot_id=str(row["lot_id"]),
+                rank_position=int(row["rank_position"]),
+                transit_temp_c=temp_by_lot.get(str(row["lot_id"])),
+                species=lot_meta.get(str(row["lot_id"]), ("", "", ""))[0],
+                origin_region=lot_meta.get(str(row["lot_id"]), ("", "", ""))[1],
+                grade_tier=lot_meta.get(str(row["lot_id"]), ("", "", ""))[2],
+                aroma_score=float(row.get("calibrated_prob", 0.0)),
+            )
+            for row in flow["compliant_pool"]
+        )
+
+        raw_temperatures = dict(request_payload.get("packing_telemetry", {}) or {})
+        temperatures: dict[str, float | None] = {}
+        for lot_id, value in raw_temperatures.items():
+            if value is None:
+                temperatures[str(lot_id)] = None
+            else:
+                temperatures[str(lot_id)] = float(value)
+
+        inline_boxes = tuple(
+            BoxUnit(
+                box_id=str(box["box_id"]),
+                lot_id=str(box["lot_id"]),
+                nominal_grams=int(
+                    box.get("nominal_grams", box.get("nominal", box.get("box_grams", box["actual_grams"])))
+                ),
+                actual_grams=int(box.get("actual_grams", box.get("actual", box.get("box_grams", 0)))),
+                packed_utc=str(box.get("packed_utc", "")),
+            )
+            for box in request_payload.get("boxes", []) or []
+        )
+
+        pre_blocked = tuple(
+            PreBlockedLot(
+                lot_id=str(blocked["lot_id"]),
+                reason_code=str(blocked["primary_status"]),
+                detail=";".join(str(match.get("rule_id", "")) for match in blocked.get("matched_rules", [])),
+            )
+            for blocked in flow["blocked_intercepts"]
+        )
+
+        shipment_request = BoxShipmentRequest(
+            request_id=str(request_payload.get("request_id", flow["request_id"])),
+            requested_grams=requested_grams,
+            ranked_lots=ranked_lots,
+            config_hash=edition.config_hash,
+            chef_id=str(request_payload.get("chef_id", "CHEF-DEFAULT")),
+            max_temp_c=max_temp_c,
+            temperatures=temperatures,
+            boxes=inline_boxes,
+            allow_break_box=bool(request_payload.get("allow_break_box", True)),
+            whole_match_tolerance_grams=int(
+                request_payload.get(
+                    "whole_match_tolerance_grams",
+                    request_payload.get("match_tolerance_grams", 0),
+                )
+            ),
+            max_whole_overfill_grams=request_payload.get("max_whole_overfill_grams"),
+            pre_blocked_lots=pre_blocked,
+            shipment_id=request_payload.get("shipment_id"),
+        )
+
+        order = self.box_shipment.create_shipment(shipment_request)
+        result = asdict(order)
+        result["procurement"] = {
+            "policy_version": edition.version,
+            "config_hash": edition.config_hash,
+            "intent": flow["intent"],
+            "aroma_rank_order": [str(row["lot_id"]) for row in flow["compliant_pool"]],
+            "initial_gate_blocked": flow["blocked_intercepts"],
+        }
+        return result
+
+    # Wording alias for callers that name the artifact a shipping order.
+    create_box_shipping_order = create_box_shipment
 
     @staticmethod
     def build_gate_policy(edition: PolicyEdition) -> ColdChainPolicy:
@@ -371,6 +554,48 @@ class TruffleRecallCoordinator:
 
         flow_results = [self.run_procurement_flow(req) for req in requests]
         eval_report = self.run_eval_from_payload(eval_cases, top_k=3)
+
+        # Per-box shipping order demo: 500g Alba order with actual box weights,
+        # plus a post-rank over-temperature exclusion drill.
+        box_order = self.create_box_shipment(
+            {
+                "request_id": "REQ-DEMO-BOX-001",
+                "chef_id": "CHEF-PARIS-09",
+                "raw_query": "Alba 阿尔巴白松露 Tuber magnatum 500g <=4.0℃",
+                "order_utc": "2026-12-05T10:30:00Z",
+                "whole_match_tolerance_grams": 0,
+            }
+        )
+        hot_exclusion_order = self.create_box_shipment(
+            {
+                "request_id": "REQ-DEMO-BOX-002-HOT",
+                "chef_id": "CHEF-PARIS-09",
+                "raw_query": "Alba 白松露 250g <=4.0℃",
+                "order_utc": "2026-12-05T10:45:00Z",
+                "packing_telemetry": {"LOT-ALBA-2612-01": 4.7},
+            }
+        )
+        box_shipment_demo = {
+            "box_order": {
+                "shipment_id": box_order["shipment_id"],
+                "packing_decision": box_order["packing_decision"],
+                "fulfillment_status": box_order["fulfillment_status"],
+                "requested_grams": box_order["requested_grams"],
+                "shipped_grams": box_order["shipped_grams"],
+                "whole_box_count": box_order["whole_box_count"],
+                "broken_box_count": box_order["broken_box_count"],
+                "lot_totals": box_order["lot_summaries"],
+                "chain_valid": box_order["chain_valid"],
+            },
+            "post_rank_hot_exclusion": {
+                "shipment_id": hot_exclusion_order["shipment_id"],
+                "excluded_lots": hot_exclusion_order["excluded_lots"],
+                "shipped_grams": hot_exclusion_order["shipped_grams"],
+                "used_lot_ids": [s["lot_id"] for s in hot_exclusion_order["lot_summaries"]],
+                "chain_valid": hot_exclusion_order["chain_valid"],
+            },
+        }
+
         export_path = self._export_dir / "demo_dispatch_ledger.json"
         export_receipt = self.dispatch_log.export_atomic_json(export_path)
         chain_check = self.dispatch_log.verify_chain()
@@ -385,6 +610,7 @@ class TruffleRecallCoordinator:
                 "blocked_count": len(flow_results[0]["blocked_intercepts"]),
                 "conservation_ok": flow_results[0]["quota_receipt"]["conservation_ok"],
             },
+            "box_shipment_demo": box_shipment_demo,
             "eval_report": eval_report,
             "chain_verification": asdict(chain_check),
             "export_receipt": asdict(export_receipt),

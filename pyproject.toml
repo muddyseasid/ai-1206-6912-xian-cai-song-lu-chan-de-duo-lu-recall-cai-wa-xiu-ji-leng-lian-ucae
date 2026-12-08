@@ -12,3 +12,7 @@ dependencies = []
 [tool.unittest]
 start-directory = "tests"
 pattern = "test_*.py"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
