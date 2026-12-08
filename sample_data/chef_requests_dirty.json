@@ -1,0 +1,30 @@
+[
+  {
+    "request_id": "REQ-CHEF-001",
+    "chef_id": "CHEF-PARIS-09",
+    "raw_query": "\ufeff　Alba 阿尔巴白松露\u200b Tuber magnatum Extra ０.５ｋｇ <=3.5℃ ",
+    "order_utc": "2026-12-05T10:30:00Z",
+    "desired_aroma": [0.95, 0.88, 0.75, 0.60, 0.96, 0.85, 0.95, 0.72]
+  },
+  {
+    "request_id": "REQ-CHEF-002",
+    "chef_id": "CHEF-LYON-14",
+    "raw_query": "佩里戈尔黑松露 Perigord Melanosporum 12oz First",
+    "order_utc": "2026-12-05T11:15:00Z",
+    "desired_aroma": [0.87, 0.45, 0.89, 0.80, 0.90, 0.85, 0.90, 0.80]
+  },
+  {
+    "request_id": "REQ-CHEF-003",
+    "chef_id": "CHEF-MILAN-03",
+    "raw_query": "Alba白松露 600g 休季试单",
+    "order_utc": "2026-05-18T08:00:00Z",
+    "desired_aroma": [0.90, 0.82, 0.70, 0.60, 0.92, 0.80, 0.90, 0.70]
+  },
+  {
+    "request_id": "REQ-CHEF-004",
+    "chef_id": "CHEF-SHANGHAI-21",
+    "raw_query": "  楚雄黑松露   ？？？  ",
+    "order_utc": "2026-12-05T12:00:00Z",
+    "desired_aroma": [0.70, 0.30, 0.60, 0.65, 0.65, 0.80, 0.85, 0.65]
+  }
+]

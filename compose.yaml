@@ -1,0 +1,17 @@
+services:
+  truffle-recall:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "19412:8000"
+    environment:
+      TRUFFLE_DB_PATH: "/tmp/truffle_recall_ledger.sqlite3"
+      TRUFFLE_POLICY_PATH: "/app/configs/season_policy.json"
+      TRUFFLE_LOTS_PATH: "/app/configs/truffle_lots.json"
+      TRUFFLE_EXPORT_DIR: "/tmp/truffle_exports"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

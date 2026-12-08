@@ -1,0 +1,13 @@
+.git
+.env
+__pycache__
+*.py[cod]
+*.sqlite
+*.sqlite3
+*.db
+.pytest_cache
+.mypy_cache
+.ruff_cache
+dist
+build
+tmp

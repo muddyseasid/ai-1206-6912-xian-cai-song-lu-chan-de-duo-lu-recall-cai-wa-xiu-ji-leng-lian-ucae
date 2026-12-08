@@ -1,0 +1,14 @@
+[build-system]
+requires = []
+build-backend = ""
+
+[project]
+name = "truffle_fresh_recall"
+version = "0.1.0"
+description = "Fresh truffle multi-path origin recall, closed-season & cold-chain compliance gating, and IPS-debiased ranking"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.unittest]
+start-directory = "tests"
+pattern = "test_*.py"

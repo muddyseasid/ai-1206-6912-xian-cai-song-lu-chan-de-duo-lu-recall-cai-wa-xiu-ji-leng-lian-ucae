@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "edition_code": "2026-WINTER-STD",
+  "max_cold_temp_c": 4.0,
+  "require_telemetry": true,
+  "rrf_k": 60,
+  "ips_min_propensity": 0.05,
+  "ips_cap_weight": 10.0,
+  "season_bans": [
+    {
+      "rule_id": "BAN-PIEDMONT-MAGNATUM-SPRING",
+      "region": "piedmont_alba",
+      "species": "tuber_magnatum",
+      "ban_start_utc": "2026-02-01T00:00:00Z",
+      "ban_end_utc": "2026-09-20T00:00:00Z",
+      "authority": "Regione Piemonte Tartufo Decree"
+    },
+    {
+      "rule_id": "BAN-PERIGORD-MELANO-SPRING",
+      "region": "perigord",
+      "species": "tuber_melanosporum",
+      "ban_start_utc": "2026-03-16T00:00:00Z",
+      "ban_end_utc": "2026-11-15T00:00:00Z",
+      "authority": "FFT Trufficulture Charter"
+    },
+    {
+      "rule_id": "BAN-UMBRIA-MAGNATUM-CLOSED",
+      "region": "umbria",
+      "species": "tuber_magnatum",
+      "ban_start_utc": "2026-01-16T00:00:00Z",
+      "ban_end_utc": "2026-09-25T00:00:00Z",
+      "authority": "Umbria Forestale Calendar"
+    },
+    {
+      "rule_id": "BAN-YUNNAN-INDICUM-SUMMER",
+      "region": "yunnan_chuxiong",
+      "species": "tuber_indicum",
+      "ban_start_utc": "2026-04-01T00:00:00Z",
+      "ban_end_utc": "2026-10-15T00:00:00Z",
+      "authority": "Chuxiong Forestry Protection Notice"
+    },
+    {
+      "rule_id": "BAN-BURGUNDY-UNCINATUM-SPRING",
+      "region": "burgundy",
+      "species": "tuber_uncinatum",
+      "ban_start_utc": "2026-02-01T00:00:00Z",
+      "ban_end_utc": "2026-09-15T00:00:00Z",
+      "authority": "Bourgogne Foret Arrete"
+    }
+  ]
+}

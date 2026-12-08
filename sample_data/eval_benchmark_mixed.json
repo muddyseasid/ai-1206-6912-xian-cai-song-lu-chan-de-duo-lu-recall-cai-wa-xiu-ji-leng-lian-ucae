@@ -1,0 +1,30 @@
+[
+  {
+    "query_id": "EVAL-Q1-ALBA",
+    "predicted_lot_ids": ["LOT-ALBA-2612-01", "LOT-UMBRIA-2612-05", "LOT-PERIGORD-2612-03"],
+    "relevant_lot_ids": ["LOT-ALBA-2612-01", "LOT-UMBRIA-2612-05"],
+    "banned_lot_ids": ["LOT-ALBA-2612-02"],
+    "intercepted_lot_ids": ["LOT-ALBA-2612-02"]
+  },
+  {
+    "query_id": "EVAL-Q2-EMPTY-RELEVANT",
+    "predicted_lot_ids": ["LOT-YUNNAN-2612-07", "LOT-BURGUNDY-2612-06"],
+    "relevant_lot_ids": [],
+    "banned_lot_ids": [],
+    "intercepted_lot_ids": []
+  },
+  {
+    "query_id": "EVAL-Q3-EMPTY-PRED",
+    "predicted_lot_ids": [],
+    "relevant_lot_ids": ["LOT-PERIGORD-2612-04"],
+    "banned_lot_ids": ["LOT-PERIGORD-2612-08"],
+    "intercepted_lot_ids": []
+  },
+  {
+    "query_id": "EVAL-Q4-ALL-NEGATIVE",
+    "predicted_lot_ids": ["LOT-YUNNAN-2612-07", "LOT-BURGUNDY-2612-06"],
+    "relevant_lot_ids": ["LOT-ALBA-2612-01"],
+    "banned_lot_ids": ["LOT-ALBA-2612-02", "LOT-PERIGORD-2612-08"],
+    "intercepted_lot_ids": ["LOT-ALBA-2612-02", "LOT-PERIGORD-2612-08"]
+  }
+]
